@@ -53,7 +53,11 @@ async function open(viewport, { dark = false, url = URL0 } = {}) {
     return { ...p, ok };
   };
   const next = () => pg.click('.dock .btn');
-  const fits = async (name) => assert.ok((await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${name} が横にはみ出している`);
+  const fits = async (name) => {
+    assert.ok((await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${name} が横にはみ出している`);
+    const long = await pg.evaluate(() => [...document.querySelectorAll('.dm, .ask, .key')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.dataset.src || e.textContent));
+    assert.deepEqual(long, [], `${name} の数式が横にはみ出している`);
+  };
   return { ctx, pg, errors, at, store, seed, problem, solve, next, fits };
 }
 
@@ -267,7 +271,9 @@ for (let k = 0; k < 4; k++) {
       await at(`#/s/${s.id}/q`);
       for (const lv of [1, 2]) {
         assert.equal((await solve(true)).lv, lv);
-        await fits(`${s.id} 標準${lv}`);
+        await pg.click('text=解説を見る');
+        await pg.waitForTimeout(30);
+        await fits(`${s.id} ${lv === 1 ? '基本' : '標準'}`);
         await next();
       }
       assert.equal(await pg.locator('.stamp').count(), 1, s.id);

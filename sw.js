@@ -1,5 +1,5 @@
 // npm run sw でつくったファイル。直接書きかえないこと（元は tools/build-sw.mjs）
-const CACHE = 'math1a-route-b9938d3db05f';
+const CACHE = 'math1a-route-2d99f6fd1b37';
 const FILES = [
   "./",
   "manifest.webmanifest",

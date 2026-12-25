@@ -486,7 +486,8 @@ dialog::backdrop { background: rgb(8 14 18 / 0.5); }
 @keyframes up { from { translate: 0 40px; opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+  /* transition は「なし」にする。短い時間を入れると、すべての性質（文字の大きさなど）が段階的に変わり、幅を正しく測れない */
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition: none !important; }
 }
 
 /* 公式集の印刷。いちばん長い公式が、3段組みの1段に入る大きさにする */

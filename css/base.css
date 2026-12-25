@@ -128,7 +128,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 .dm .katex-display { margin: 0; padding: 0.3em 1px; }
 .dm .katex-display > .katex { white-space: normal; }
-.dm .katex-display > .katex > .katex-html > .base { margin: 0.12em 0; }
+.dm .katex-display > .katex > .katex-html > .katex-base { margin: 0.12em 0; }
 
 /* ---- 図 ---- */
 .fig {
@@ -182,7 +182,7 @@ button, input, select { font: inherit; color: inherit; }
 .ask .katex { white-space: normal; }
 .slot { cursor: pointer; }
 .slot .fbox { border-color: var(--rule-2) !important; border-width: 1.5px !important; border-radius: 4px; }
-.slot.empty .mathclap, .slot.empty .text { color: var(--ink-3); }
+.slot.empty .text { color: var(--ink-3); }
 .slot.on .fbox { border-color: var(--line) !important; border-width: 2.5px !important; }
 .slot.ok .fbox { border-color: var(--ok) !important; }
 .slot.ng .fbox { border-color: var(--ng) !important; background: color-mix(in srgb, var(--ng) 12%, transparent); }

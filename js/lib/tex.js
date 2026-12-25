@@ -44,7 +44,7 @@ export function splitCommas(t) {
     } else if ('{(['.includes(c)) depth++;
     else if ('})]'.includes(c)) depth--;
     else if (c === ',' && depth === 0) {
-      const sep = t.slice(i).match(/^,(\\ |\\quad ?)+/);
+      const sep = t.slice(i).match(/^,(\\ |\\q?quad ?)+/);
       if (sep) {
         out.push(t.slice(from, i));
         from = i + sep[0].length;
@@ -57,57 +57,70 @@ export function splitCommas(t) {
 }
 
 /**
- * スマホ幅に入らない長い別行の数式を、「=」や「⇒」の前で改行してそろえる。
+ * 長い別行の数式を、「=」や「⇒」の前で改行してそろえる。wide は1行に入れる文字数の目安。
  *   A=B=C      →  A&=B \\ &=C
  *   A=B, C=D   →  A&=B \\ C&=D
  */
-const WIDE = 25;
-export function wrapEq(t) {
-  if (/\\begin|\\\\/.test(t) || texSize(t) <= WIDE) return t;
+export const WIDE = 25;
+export function wrapEq(t, wide = WIDE) {
+  if (/\\begin|\\\\/.test(t) || texSize(t) <= wide) return t;
+  const br = /\\[dt]?frac/.test(t) ? '\\\\[7pt]' : '\\\\[3pt]'; // 分数どうしが上下でくっつかないように
   const eqs = splitCommas(t);
   if (eqs.length > 1 && !/[<>]|\\(Rightarrow|leqq|geqq|neq)/.test(t) && eqs.every((e) => /^[^=]{1,40}=/.test(e))) {
-    return `\\begin{aligned}${eqs.map((e) => e.replace('=', '&=')).join('\\\\[4pt]')}\\end{aligned}`;
+    return `\\begin{aligned}${eqs.map((e) => e.replace('=', '&=')).join(br)}\\end{aligned}`;
   }
-  const cuts = [];
+  const arrows = cutsAt(t, '\\ \\Rightarrow');
+  if (arrows.length) {
+    const segs = [t.slice(0, arrows[0]), ...arrows.map((at, j) => t.slice(at, arrows[j + 1]).replace('\\ \\Rightarrow\\ ', '\\Rightarrow\\ '))];
+    const rows = segs.flatMap((seg) => {
+      const cuts = cutsAt(seg, '=');
+      if (texSize(seg) <= wide || cuts.length < 2) return [seg];
+      const head = seg.slice(0, cuts[0]);
+      return pack(seg, cuts, wide - texSize(head)).map((x, i) => (i ? `\\phantom{${head}}${x}` : head + x));
+    });
+    return `\\begin{aligned}&${rows.join(`${br}&`)}\\end{aligned}`;
+  }
+  const cuts = cutsAt(t, '=');
+  const head = t.slice(0, cuts[0]);
+  if (cuts.length && texSize(head) > 12) return `\\begin{aligned}&${[head, ...pack(t, cuts, wide)].join(`${br}&`)}\\end{aligned}`;
+  if (cuts.length < 2) return t;
+  const rows = pack(t, cuts, wide - texSize(head));
+  return rows.length === 1 ? t : `\\begin{aligned}${head}&${rows.join(`${br}&`)}\\end{aligned}`;
+}
+
+/** かっこの外にある mark の位置 */
+function cutsAt(t, mark) {
+  const out = [];
   let depth = 0;
-  let arrow = false;
   for (let i = 0; i < t.length; i++) {
     const c = t[i];
-    if (c === '\\' && (t[i + 1] === '{' || t[i + 1] === '}')) i++;
+    if (depth === 0 && t.startsWith(mark, i)) {
+      out.push(i);
+      i += mark.length - 1;
+    } else if (c === '\\' && (t[i + 1] === '{' || t[i + 1] === '}')) i++;
     else if ('{(['.includes(c)) depth++;
     else if ('})]'.includes(c)) depth--;
-    else if (depth === 0 && t.startsWith('\\ \\Rightarrow', i)) {
-      if (!arrow) cuts.length = 0;
-      arrow = true;
-      cuts.push(i);
-      i += 13;
-    } else if (depth === 0 && c === '=' && !arrow) cuts.push(i);
   }
-  if (arrow) {
-    const segs = cuts.map((at, j) => t.slice(at, cuts[j + 1]).replace('\\ \\Rightarrow\\ ', '\\Rightarrow\\ '));
-    return `\\begin{aligned}&${[t.slice(0, cuts[0]), ...segs].join('\\\\[2pt]&')}\\end{aligned}`;
-  }
-  const head = t.slice(0, cuts[0]);
-  if (cuts.length && texSize(head) > 12) {
-    const rows = [''];
-    cuts.forEach((at, j) => {
-      const seg = t.slice(at, cuts[j + 1]);
-      if (texSize(rows[rows.length - 1]) + texSize(seg) <= WIDE) rows[rows.length - 1] += seg;
-      else rows.push(seg);
-    });
-    return `\\begin{aligned}&${[head, ...rows].join('\\\\[2pt]&')}\\end{aligned}`;
-  }
-  if (cuts.length < 2) return t;
-  const rows = [t.slice(cuts[0], cuts[1])];
-  cuts.slice(1).forEach((at, j) => {
-    const seg = t.slice(at, cuts[j + 2]);
+  return out;
+}
+
+/** cuts で切った部分を、1行が room 文字に収まるようにつめて並べる */
+function pack(t, cuts, room) {
+  const rows = [];
+  cuts.forEach((at, j) => {
+    const seg = t.slice(at, cuts[j + 1]);
     const last = rows.length - 1;
-    const used = texSize(rows[last]) + texSize(head);
-    if (used + texSize(seg) <= WIDE) rows[last] += seg;
+    if (rows.length && texSize(rows[last]) + texSize(seg) <= room) rows[last] += seg;
     else rows.push(seg);
   });
-  return rows.length === 1 ? t : `\\begin{aligned}${head}&${rows.join('\\\\[2pt]&')}\\end{aligned}`;
+  return rows;
 }
+
+/** コンマのあとでも折り返せるようにした式 */
+export const loose = (t) => splitCommas(t).join(',\\ \\allowbreak ');
+
+/** 別行の数式。幅に合わせて組みなおせるように、元の式を持たせておく（kit.js の fitMath） */
+const block = (t) => `<span class="dm" data-src="${t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}">${tex(wrapEq(t), true)}</span>`;
 
 const TOKEN = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$|\*\*(.+?)\*\*/g;
 const TIGHT_L = /[\s（「『【｛、。，．）」』】｝！？・：／-]$/;
@@ -142,7 +155,7 @@ export function rich(s) {
   });
 
   parts.forEach((p, i) => {
-    if (p[0] === 'd') out += `<span class="dm">${tex(wrapEq(p[1]), true)}</span>`;
+    if (p[0] === 'd') out += block(p[1]);
     else if (p[0] === 'b') out += `<strong>${rich(p[1])}</strong>`;
     else if (p[0] === 't') out += esc(p[1]).replace(UNIT, '<span class="nb">（$1）</span>');
     else {

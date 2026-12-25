@@ -204,9 +204,9 @@ test('練習: 2問つづけて正解で習得。標準で2回まちがえたら�
 
 test('長い数式の折り返し: 「=」でそろえ、2つの式の並びは行を分ける', () => {
   assert.equal(wrapEq('x=1'), 'x=1');
-  assert.equal(wrapEq('D=k^2-4(-4k-15)=k^2+16k+60=0'), String.raw`\begin{aligned}D&=k^2-4(-4k-15)=k^2+16k+60\\[2pt]&=0\end{aligned}`);
+  assert.equal(wrapEq('D=k^2-4(-4k-15)=k^2+16k+60=0'), String.raw`\begin{aligned}D&=k^2-4(-4k-15)=k^2+16k+60\\[3pt]&=0\end{aligned}`);
   assert.equal(
     wrapEq(String.raw`\mathrm{AH}=\dfrac{h}{\tan30^\circ}=\sqrt3h,\quad\mathrm{BH}=\dfrac{h}{\tan60^\circ}=\dfrac{h}{\sqrt3}`),
-    String.raw`\begin{aligned}\mathrm{AH}&=\dfrac{h}{\tan30^\circ}=\sqrt3h\\[4pt]\mathrm{BH}&=\dfrac{h}{\tan60^\circ}=\dfrac{h}{\sqrt3}\end{aligned}`,
+    String.raw`\begin{aligned}\mathrm{AH}&=\dfrac{h}{\tan30^\circ}=\sqrt3h\\[7pt]\mathrm{BH}&=\dfrac{h}{\tan60^\circ}=\dfrac{h}{\sqrt3}\end{aligned}`,
   );
 });

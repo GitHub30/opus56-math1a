@@ -1,7 +1,7 @@
 // 画面で共通に使う部品
 import { html, render, useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from '../../vendor/preact/htm-preact.mjs';
 import * as store from '../core/store.js';
-import { rich, figHtml } from '../lib/tex.js';
+import { rich, figHtml, tex, texSize, wrapEq, loose, WIDE } from '../lib/tex.js';
 import { UNITS, byId } from '../skills/index.js';
 import { studyDay } from '../core/day.js';
 export { goalOf } from '../core/route.js';
@@ -84,29 +84,71 @@ export function useStudyTime() {
 export const Rich = ({ t, as = 'span', ...rest }) => html`<${as} ...${rest} dangerouslySetInnerHTML=${{ __html: rich(t) }} />`;
 export const Fig = ({ fig }) => (fig ? html`<div class="figbox" dangerouslySetInnerHTML=${{ __html: figHtml(fig) }} />` : null);
 
-/** 横にはみ出した数式を、入る大きさまで縮める。0.72倍でも入らないものは横にスクロールする */
+/** 1行に収めるのに必要な幅。別行の数式は、途中で折れていたら、折れる前の長さを返す */
+function needed(e) {
+  if (e.dataset.src) {
+    const rows = [...e.querySelectorAll('.katex-html > .katex-base')].map((b) => b.getBoundingClientRect());
+    if (rows.some((b, i) => i && b.top > rows[i - 1].bottom - 3)) return Math.max(e.clientWidth + 2, rows.reduce((n, b) => n + b.width, 2));
+  }
+  return e.scrollWidth;
+}
+const over = (els) => els.map((e) => [e, e.clientWidth, needed(e)]).filter(([, room, need]) => room > 0 && need > room + 1);
+const shrink = (e, k) => (e.style.fontSize = `${(parseFloat(getComputedStyle(e).fontSize) * Math.max(0.72, k * 0.985)).toFixed(2)}px`);
+
+/**
+ * 横幅に入らない数式を整える。少し長いだけなら、縮めて1行に収める。
+ * もっと長い別行の数式は「=」の前で折ってそろえ、それでも長ければ、ふつうに折り返す。
+ * どうしても入らないものは、横にスクロールできる。
+ */
 export function fitMath(root) {
   if (!root) return;
   const els = [...root.querySelectorAll('.dm, .ask, .key')];
-  els.forEach((e) => (e.style.fontSize = ''));
-  els
-    .map((e) => [e, e.clientWidth, e.scrollWidth])
-    .filter(([, c, s]) => c > 0 && s > c + 1)
-    .forEach(([e, c, s]) => (e.style.fontSize = `${(parseFloat(getComputedStyle(e).fontSize) * Math.max(0.72, (c / s) * 0.985)).toFixed(2)}px`));
+  els.forEach((e) => {
+    e.style.fontSize = '';
+    if (e.dataset.cut) {
+      e.innerHTML = tex(wrapEq(e.dataset.src), true);
+      delete e.dataset.cut;
+    }
+  });
+  const cut = [];
+  const put = (e, t) => {
+    e.dataset.cut = '1';
+    e.innerHTML = tex(t, true);
+    cut.push(e);
+  };
+  over(els).forEach(([e, room, need]) => {
+    const k = room / need;
+    const { src } = e.dataset;
+    const t = src && k < 0.9 ? wrapEq(src, Math.floor(Math.min(WIDE, texSize(src)) * k)) : null;
+    if (t && t !== wrapEq(src)) put(e, t);
+    else if (t && k < 0.75) put(e, loose(src));
+    else shrink(e, k);
+  });
+  over([...cut]).forEach(([e, room, need]) => {
+    if (room / need >= 0.75) return shrink(e, room / need);
+    put(e, loose(e.dataset.src));
+    if (e.scrollWidth > room + 1) shrink(e, room / e.scrollWidth);
+  });
 }
 
-/** 描画のたびに、数式の大きさを幅に合わせる */
+/** 描画のたびに、数式を幅に合わせる */
 export function useFit() {
   const ref = useRef(null);
   useLayoutEffect(() => fitMath(ref.current));
   useEffect(() => {
     let live = true;
     const run = () => live && fitMath(ref.current);
+    const open = (e) => ref.current?.contains(e.target) && fitMath(e.target); // 「解説を見る」を開いたとき
+    // 数式のフォントは必要になってから読み込まれるので、そのたびに測りなおす
     document.fonts?.ready.then(run);
+    document.fonts?.addEventListener('loadingdone', run);
     addEventListener('resize', run);
+    document.addEventListener('toggle', open, true);
     return () => {
       live = false;
+      document.fonts?.removeEventListener('loadingdone', run);
       removeEventListener('resize', run);
+      document.removeEventListener('toggle', open, true);
     };
   }, []);
   return ref;
