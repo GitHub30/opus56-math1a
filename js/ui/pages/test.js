@@ -8,8 +8,7 @@ import { studyDay, minText } from '../../core/day.js';
 import { freshSeed, makeProblem } from '../../core/drill.js';
 import { makeRng, randomSeed } from '../../core/rng.js';
 import { grade } from '../../core/problem.js';
-import { AnswerArea, Pad, Solution, useAnswer, useAnswerKeys } from '../problem.js';
-import { tex, answerTex } from '../../lib/tex.js';
+import { Answer, AnswerArea, Pad, Solution, useAnswer, useAnswerKeys } from '../problem.js';
 import { Shell } from '../shell.js';
 
 const N = 8;
@@ -179,7 +178,7 @@ function Result({ run, setRun }) {
             <div class="rl-in">
               <${Rich} as="div" class="qt" t=${p.q} />
               <${Fig} fig=${p.fig} />
-              <div class="right-ans"><b>正解</b>${p.kind === 'pick' ? html`<${Rich} t=${p.options[p.answer].t} />` : p.lines.map((l) => html`<span class="eg-l" dangerouslySetInnerHTML=${{ __html: tex(`\\displaystyle ${answerTex(l)}`) }} />`)}</div>
+              <${Answer} p=${p} />
               <${Solution} p=${p} />
               <a class="btn sub" href=${`#/s/${x.id}/k`}>この駅を学びなおす</a>
             </div>

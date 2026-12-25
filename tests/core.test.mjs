@@ -9,6 +9,7 @@ import { parseDay, isoDay, dayText, minText, today, studyDay } from '../js/core/
 import { clean, blank } from '../js/core/store.js';
 import { makeRng } from '../js/core/rng.js';
 import * as drill from '../js/core/drill.js';
+import { wrapEq } from '../js/lib/tex.js';
 
 const goal = (o = {}) => ({ range: 'kyotsu', units: [], express: false, again: false, date: null, ...o });
 
@@ -199,4 +200,13 @@ test('練習: 2問つづけて正解で習得。標準で2回まちがえたら�
   assert.deepEqual(['', 'o', 'x', 'ox', 'oxx', 'oxxo'].map((s) => go(s).lv), [1, 2, 1, 2, 1, 2]);
   const f = (s, lv, seed) => drill.face(drill.makeProblem(s.id, lv, seed));
   for (const s of SKILLS) for (const lv of [1, 2]) assert.notEqual(f(s, lv, drill.freshSeed(s.id, lv, 5)), f(s, lv, 5), `${s.id} lv${lv} は毎回同じ問題になる`);
+});
+
+test('長い数式の折り返し: 「=」でそろえ、2つの式の並びは行を分ける', () => {
+  assert.equal(wrapEq('x=1'), 'x=1');
+  assert.equal(wrapEq('D=k^2-4(-4k-15)=k^2+16k+60=0'), String.raw`\begin{aligned}D&=k^2-4(-4k-15)=k^2+16k+60\\[2pt]&=0\end{aligned}`);
+  assert.equal(
+    wrapEq(String.raw`\mathrm{AH}=\dfrac{h}{\tan30^\circ}=\sqrt3h,\quad\mathrm{BH}=\dfrac{h}{\tan60^\circ}=\dfrac{h}{\sqrt3}`),
+    String.raw`\begin{aligned}\mathrm{AH}&=\dfrac{h}{\tan30^\circ}=\sqrt3h\\[4pt]\mathrm{BH}&=\dfrac{h}{\tan60^\circ}=\dfrac{h}{\sqrt3}\end{aligned}`,
+  );
 });

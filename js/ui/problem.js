@@ -8,8 +8,11 @@ export const Solution = ({ p }) => html`<div class="solbox">
   <${Fig} fig=${p.solFig} />
 </div>`;
 
-const Answer = ({ p }) =>
-  html`<div class="right-ans"><b>正解</b>${p.kind === 'pick' ? html`<${Rich} t=${p.options[p.answer].t} />` : p.lines.map((l) => html`<span class="eg-l" dangerouslySetInnerHTML=${{ __html: tex(`\\displaystyle ${answerTex(l)}`) }} />`)}</div>`;
+/** 正しい答え。2行以上あるときも、見出しの右にそろえる */
+export const Answer = ({ p, label = '正解' }) => html`<div class="right-ans">
+  <b>${label}</b>
+  <div>${p.kind === 'pick' ? html`<${Rich} t=${p.options[p.answer].t} />` : p.lines.map((l) => html`<span class="eg-l" dangerouslySetInnerHTML=${{ __html: tex(`\\displaystyle ${answerTex(l)}`) }} />`)}</div>
+</div>`;
 
 export const Maru = ({ ok }) =>
   ok

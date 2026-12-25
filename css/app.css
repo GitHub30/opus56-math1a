@@ -338,8 +338,9 @@ label:has(input:focus-visible):not(.sl) { outline: 3px solid var(--line); outlin
 .res h3 { margin-top: 18px; }
 .res-msg { margin-top: 4px; padding: 9px 13px; border-radius: 6px; background: var(--ng-soft); line-height: 1.7; }
 .res-note { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.94rem; line-height: 1.6; }
-.right-ans { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 10px; }
-.right-ans > b, .eg-ans > b { flex: none; padding: 0 0.6em; border-radius: 3px; background: var(--ok); color: var(--on-line); font-size: 0.82rem; line-height: 1.75; }
+.right-ans { display: flex; align-items: baseline; gap: 14px; margin-top: 10px; }
+.right-ans > b { flex: none; padding: 0 0.6em; border-radius: 3px; background: var(--ok); color: var(--on-line); font-size: 0.82rem; line-height: 1.75; }
+.right-ans > div { display: flex; flex-wrap: wrap; gap: 0 18px; min-width: 0; }
 .eg-l { padding-block: 5px; }
 .more { margin-top: 8px; }
 .more summary { width: max-content; padding: 8px 0; color: var(--ink-2); text-decoration: underline; text-underline-offset: 0.28em; cursor: pointer; }
@@ -383,8 +384,7 @@ label:has(input:focus-visible):not(.sl) { outline: 3px solid var(--line); outlin
 .eg { margin-top: 24px; }
 .eg h3 { padding-bottom: 3px; border-bottom: 2px solid var(--line); }
 .eg .qt { margin-top: 8px; font-size: 1rem; }
-.eg-ans { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
-.eg-ans > b { background: var(--ink); color: var(--panel); }
+.eg .right-ans > b { background: var(--ink); color: var(--panel); }
 
 /* 動かせる図 */
 .wd { margin-top: 12px; padding: 12px 14px 14px; border: 1.5px solid var(--rule-2); border-radius: 6px; }

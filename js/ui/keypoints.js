@@ -1,9 +1,9 @@
 // 1つの駅の要点。学習画面・問題中の「要点を見る」・公式集で使う
 import { html, Rich, Fig, useFit, useMemo } from './kit.js';
-import { keyHtml, tex, answerTex } from '../lib/tex.js';
+import { keyHtml } from '../lib/tex.js';
 import { makeProblem } from '../core/drill.js';
 import { WIDGETS } from './widgets.js';
-import { Solution } from './problem.js';
+import { Answer, Solution } from './problem.js';
 
 export function Keys({ s }) {
   return html`<div class="keys">${s.key.map((k) => html`<div class="key" dangerouslySetInnerHTML=${{ __html: keyHtml(k) }} />`)}</div>`;
@@ -29,6 +29,6 @@ function Example({ s }) {
     <${Rich} as="div" class="qt" t=${p.q} />
     <${Fig} fig=${p.fig} />
     <${Solution} p=${p} />
-    <p class="eg-ans"><b>答え</b>${p.kind === 'pick' ? html`<${Rich} t=${p.options[p.answer].t} />` : p.lines.map((l) => html`<span class="eg-l" dangerouslySetInnerHTML=${{ __html: tex(`\\displaystyle ${answerTex(l)}`) }} />`)}</p>
+    <${Answer} p=${p} label="答え" />
   </section>`;
 }

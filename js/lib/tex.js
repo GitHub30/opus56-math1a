@@ -58,11 +58,16 @@ export function splitCommas(t) {
 
 /**
  * スマホ幅に入らない長い別行の数式を、「=」や「⇒」の前で改行してそろえる。
- *   A=B=C  →  A&=B \\ &=C
+ *   A=B=C      →  A&=B \\ &=C
+ *   A=B, C=D   →  A&=B \\ C&=D
  */
 const WIDE = 25;
 export function wrapEq(t) {
   if (/\\begin|\\\\/.test(t) || texSize(t) <= WIDE) return t;
+  const eqs = splitCommas(t);
+  if (eqs.length > 1 && !/[<>]|\\(Rightarrow|leqq|geqq|neq)/.test(t) && eqs.every((e) => /^[^=]{1,40}=/.test(e))) {
+    return `\\begin{aligned}${eqs.map((e) => e.replace('=', '&=')).join('\\\\[4pt]')}\\end{aligned}`;
+  }
   const cuts = [];
   let depth = 0;
   let arrow = false;
