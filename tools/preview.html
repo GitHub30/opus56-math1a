@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>問題プレビュー（開発用）</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/base.css">
+<style>
+  body { padding: 12px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--rule); border-top: 5px solid var(--line); padding: 12px 14px; font-size: 15px; }
+  .card h3 { font-size: 13px; color: var(--ink-3); }
+  .sol { border-top: 1px dashed var(--rule-2); margin-top: 8px; padding-top: 6px; font-size: 14px; }
+  .sol li { margin: 4px 0; }
+  .pick li { border: 1px solid var(--rule-2); margin: 4px 0; padding: 2px 8px; }
+  .pick li.ok { border-color: var(--ok); }
+  .why { color: var(--ng); font-size: 12px; }
+  .key { background: var(--sunk); padding: 6px 10px; margin: 6px 0; text-align: center; }
+</style>
+<!-- 使い方: npm start → /tools/preview.html?s=N01,N02&n=3&lv=1  （s は単元の記号だけでも可） -->
+<div class="grid" id="out"></div>
+<script src="../vendor/katex/katex.min.js"></script>
+<script type="module">
+  import { makeRng } from '../js/core/rng.js';
+  import { compile } from '../js/core/problem.js';
+  import { rich, figHtml, markTex, tex, keyHtml } from '../js/lib/tex.js';
+  const { SKILLS } = await import('../js/skills/index.js');
+  const qs = new URLSearchParams(location.search);
+  const out = document.getElementById('out');
+  if (qs.get('w')) {
+    // スマホ幅でのはみ出し確認: 本番と同じ文字の大きさ・余白にする
+    out.style.cssText = `grid-template-columns:repeat(auto-fill,${qs.get('w')}px)`;
+    document.head.insertAdjacentHTML('beforeend', '<style>.card{font-size:16px;padding:12px 0;border-width:5px 0 1px}.key{padding:6px 8px}</style>');
+  }
+  if (qs.get('theme')) document.documentElement.dataset.theme = qs.get('theme');
+  const want = (qs.get('s') || 'N').split(',');
+  const n = Number(qs.get('n') || 2);
+  const seed0 = Number(qs.get('seed') || 1);
+  const lvs = (qs.get('lv') || '1,2').split(',').map(Number);
+  for (const s of SKILLS.filter((k) => want.includes(k.id) || want.includes(k.u))) {
+    if (qs.get('key') !== '0') {
+      out.insertAdjacentHTML('beforeend', `<div class="card" data-u="${s.u}"><h3>${s.id} ${s.title} ・ 要点</h3>${s.key.map((k) => `<div class="key">${keyHtml(k)}</div>`).join('')}${figHtml(s.keyFig && s.keyFig())}<ul>${s.how.map((h) => `<li>・${rich(h)}</li>`).join('')}</ul><p>ミス注意: ${rich(s.miss)}</p></div>`);
+    }
+    for (const lv of lvs) for (let i = 0; i < n; i++) {
+      const seed = seed0 + i * 101 + lv * 17;
+      const R = makeRng(seed);
+      const p = compile(s.gen(R, lv), R);
+      const ask = p.kind === 'mark'
+        ? p.lines.map((l) => `<div class="ask">${tex('\\displaystyle ' + markTex(l, p.key.map((ch) => ({ ch: qs.get('blank') ? null : ch, cls: '' })), p.label))}</div>`).join('') +
+          p.traps.map((t) => `<p class="why">誤答 ${t.chars.join('')}: ${rich(t.msg)}</p>`).join('')
+        : `<ul class="pick">${p.options.map((o) => `<li class="${o.ok ? 'ok' : ''}">${rich(o.t)}${o.why ? `<div class="why">${rich(o.why)}</div>` : ''}</li>`).join('')}</ul>`;
+      out.insertAdjacentHTML('beforeend', `<div class="card" data-u="${s.u}"><h3>${s.id} lv${lv} seed${seed} ${s.title}</h3><div>${rich(p.q)}</div>${figHtml(p.fig)}${ask}<ol class="sol">${p.sol.map((t) => `<li>${rich(t)}</li>`).join('')}</ol>${figHtml(p.solFig)}</div>`);
+    }
+  }
+  document.body.dataset.ready = '1';
+</script>

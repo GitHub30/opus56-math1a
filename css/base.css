@@ -1,0 +1,188 @@
+/* 色・文字・図・数式。画面ごとのレイアウトは app.css */
+@font-face {
+  font-family: 'BIZ UDPGothic Web';
+  src: url('../assets/fonts/BIZUDPGothic-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BIZ UDPGothic Web';
+  src: url('../assets/fonts/BIZUDPGothic-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #f1f4f5;
+  --panel: #ffffff;
+  --ground: var(--bg); /* その場所の下地の色 */
+  --sunk: #e7ecee;
+  --ink: #14191c;
+  --ink-2: #4a555c;
+  --ink-3: #626e76;
+  --rule: #d5dce0;
+  --rule-2: #b9c4ca;
+  --ok: #d02a1e;
+  --ok-soft: #fdeceb;
+  --ng: #1d5ca6;
+  --ng-soft: #e8f0fa;
+  --on-line: #ffffff;
+  --shadow: 0 1px 2px rgb(20 40 50 / 0.08), 0 4px 14px rgb(20 40 50 / 0.06);
+
+  --N: #bf4800;
+  --S: #7b5546;
+  --Q: #0062ae;
+  --T: #00784a;
+  --D: #7446ae;
+  --C: #866300;
+  --P: #b01e6b;
+  --G: #00747c;
+  --Z: #4b5a73;
+  --line: var(--Q);
+
+  --font: 'BIZ UDPGothic Web', 'BIZ UDPGothic', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif;
+}
+
+/* 印刷するときは、いつも明るい色を使う */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #101416;
+    --panel: #181d20;
+    --sunk: #222a2e;
+    --ink: #ecf1f3;
+    --ink-2: #aab6bd;
+    --ink-3: #8a979f;
+    --rule: #2c3539;
+    --rule-2: #465359;
+    --ok: #ff7466;
+    --ok-soft: #38201e;
+    --ng: #7db4f5;
+    --ng-soft: #1b2a3b;
+    --on-line: #0d1113;
+    --shadow: none;
+
+    --N: #ff8a47;
+    --S: #c9a08d;
+    --Q: #57a9f2;
+    --T: #3fc48a;
+    --D: #b491ec;
+    --C: #e0b443;
+    --P: #f27db6;
+    --G: #3ec0c9;
+    --Z: #9fb0cc;
+  }
+}
+
+/* 路線（単元）ごとの色 */
+[data-u='N'] { --line: var(--N); }
+[data-u='S'] { --line: var(--S); }
+[data-u='Q'] { --line: var(--Q); }
+[data-u='T'] { --line: var(--T); }
+[data-u='D'] { --line: var(--D); }
+[data-u='C'] { --line: var(--C); }
+[data-u='P'] { --line: var(--P); }
+[data-u='G'] { --line: var(--G); }
+[data-u='Z'] { --line: var(--Z); }
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.75;
+  font-feature-settings: 'palt' 0;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+
+/* ---- 数式 ---- */
+.katex {
+  font-size: 1.14em;
+  line-height: 1.2;
+}
+.katex .cjk_fallback { font-family: var(--font); font-size: 0.88em; }
+.nb { white-space: nowrap; }
+.sp { font-size: 0.7em; }
+.tall { display: inline-block; padding: 0.22em 0; }
+.dm {
+  display: block;
+  margin: 0.45em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.dm .katex-display { margin: 0; padding: 0.3em 1px; }
+.dm .katex-display > .katex { white-space: normal; }
+.dm .katex-display > .katex > .katex-html > .base { margin: 0.12em 0; }
+
+/* ---- 図 ---- */
+.fig {
+  position: relative;
+  width: 100%;
+  margin: 0.9rem auto;
+}
+.figs { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.figs .fig { flex: 1 1 96px; max-width: 150px; margin: 0.6rem 0; }
+.fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fig .fl { position: absolute; white-space: nowrap; line-height: 1.1; color: var(--ink); font-size: 0.98rem; text-shadow: 0 0 2px var(--panel), 0 0 3px var(--panel), 0 0 4px var(--panel); }
+.fig .fl .katex { font-size: 1em; }
+.fig .fl.sm { font-size: 0.86rem; }
+.fig .fl.hot { color: var(--line); }
+.fig > svg path { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.fig > svg circle { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.fig > svg rect { fill: none; }
+.fig > svg .f-axis { stroke: var(--ink-2); stroke-width: 1.2; }
+.fig > svg .f-tip { fill: var(--ink-2); stroke: none; }
+.fig > svg .f-main { stroke: var(--line); stroke-width: 2.6; }
+.fig > svg .f-main2 { stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 6 5; }
+.fig > svg .f-line { stroke: var(--ink); }
+.fig > svg .f-sub { stroke: var(--ink-3); stroke-width: 1.2; }
+.fig > svg .f-dash { stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.fig > svg .f-ang { stroke: var(--line); stroke-width: 1.6; }
+.fig > svg .f-dot { fill: var(--line); stroke: var(--panel); stroke-width: 1.4; }
+.fig > svg .f-open { fill: var(--panel); stroke: var(--line); stroke-width: 2; }
+.fig > svg .f-span { stroke: var(--line); stroke-width: 3; }
+.fig > svg .f-range { stroke: var(--line); stroke-width: 5; opacity: 0.55; }
+.fig > svg .f-span2 { stroke: var(--ink-3); stroke-width: 3; }
+.fig > svg .f-band { fill: var(--line); opacity: 0.13; }
+.fig > svg .f-fill { fill: var(--line); stroke: none; opacity: 0.18; }
+.fig > svg .f-frame { stroke: var(--rule-2); stroke-width: 1.2; }
+.fig > svg .f-grid { stroke: var(--rule); stroke-width: 1; }
+.fig > svg .f-box { fill: color-mix(in srgb, var(--line) 18%, var(--panel)); stroke: var(--ink); stroke-width: 1.6; }
+.fig > svg .f-med { stroke: var(--line); stroke-width: 3; }
+.fig > svg .f-street { stroke: var(--rule-2); stroke-width: 5; }
+.fig > svg .f-route { stroke: var(--line); stroke-width: 4; }
+
+.tablewrap { overflow-x: auto; margin: 0.9rem 0; }
+.data { border-collapse: collapse; margin: 0 auto; font-variant-numeric: tabular-nums; }
+.data th, .data td { border: 1px solid var(--rule-2); padding: 0.3em 0.6em; text-align: center; font-weight: 400; min-width: 2.2em; }
+.data th { background: var(--sunk); }
+.data.tight th, .data.tight td { padding: 0.25em 0.4em; font-size: 0.94em; }
+.data.dice td { color: var(--ink-3); }
+.data.dice td:has(strong) { color: var(--ink); background: color-mix(in srgb, var(--line) 22%, transparent); }
+
+/* ---- 解答欄 ---- */
+.ask { font-size: 1.16rem; line-height: 2.3; }
+.ask + .ask { margin-top: 0.35rem; }
+.ask .katex { white-space: normal; }
+.slot { cursor: pointer; }
+.slot .fbox { border-color: var(--rule-2) !important; border-width: 1.5px !important; border-radius: 4px; }
+.slot.empty .mathclap, .slot.empty .text { color: var(--ink-3); }
+.slot.on .fbox { border-color: var(--line) !important; border-width: 2.5px !important; }
+.slot.ok .fbox { border-color: var(--ok) !important; }
+.slot.ng .fbox { border-color: var(--ng) !important; background: color-mix(in srgb, var(--ng) 12%, transparent); }
+.ans { color: var(--ok); }
