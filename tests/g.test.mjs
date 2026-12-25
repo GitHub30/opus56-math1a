@@ -324,7 +324,9 @@ const checks = {
     const hits = (c, x, y, outside) => {
       const need = (outside ? x + y : Math.abs(x - y)) / 2;
       const th = 180 - Math.acos(Math.min(1, need / c.OP)) / RAD;
-      return chord(c.r, c.OP, th).map(Math.abs).sort((a, b) => a - b);
+      const ts = chord(c.r, c.OP, th);
+      assert.ok(ts, '直線が円と交わらない');
+      return ts.map(Math.abs).sort((a, b) => a - b);
     };
     const pairOk = (c, x, y, outside) => {
       const h = hits(c, x, y, outside);

@@ -106,7 +106,9 @@ function mustFail(check, p, lv, vals) {
   let caught = false;
   try {
     check(p, lv, vals, plain(p.q));
-  } catch {
+  } catch (e) {
+    // 検算がこわれて止まっただけのものは、見やぶったことにしない
+    if (e.code !== 'ERR_ASSERTION') throw e;
     caught = true;
   }
   assert.ok(caught, `検算がまちがいを見のがした: ${vals}`);
