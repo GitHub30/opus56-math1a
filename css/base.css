@@ -104,6 +104,7 @@ body {
   line-height: 1.75;
   font-feature-settings: 'palt' 0;
   overflow-wrap: anywhere;
+  word-break: auto-phrase; /* 文節の切れ目で折り返す（対応していないブラウザでは、ふつうの折り返し） */
 }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }

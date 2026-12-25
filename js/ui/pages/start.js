@@ -69,7 +69,7 @@ export function Start() {
           <legend>出発</legend>
           <div class="seg">
             <label class=${cx(!f.again && 'on')}><input type="radio" name="from" checked=${!f.again} onChange=${() => set({ again: false })} /><b>はじめて学ぶ</b><small>要点を読んでから解く</small></label>
-            <label class=${cx(f.again && 'on')}><input type="radio" name="from" checked=${f.again} onChange=${() => set({ again: true })} /><b>一度習った</b><small>診断で、できる駅を通過</small></label>
+            <label class=${cx(f.again && 'on')}><input type="radio" name="from" checked=${f.again} onChange=${() => set({ again: true })} /><b>一度習った</b><small>できる駅は診断で通過</small></label>
           </div>
         </fieldset>
         <fieldset>

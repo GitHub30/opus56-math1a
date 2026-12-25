@@ -3,7 +3,6 @@
   "short_name": "数IA 最短",
   "description": "数学I・Aの70項目を、いちばん短い順番で学ぶアプリ",
   "lang": "ja",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
