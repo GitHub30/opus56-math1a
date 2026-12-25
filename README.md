@@ -48,6 +48,14 @@ npm run e2e        # 実際のブラウザでの操作テスト（Playwright が
 npm run sw         # オフライン用の一覧を更新する。ファイルを変えたら公開前に実行
 ```
 
+公開しているのは `gh-pages` ブランチです。直したあとは、次のようにして更新します。
+
+```sh
+npm run sw && npm test
+git commit -am "変更の内容"
+git push origin HEAD:gh-pages
+```
+
 画面の文に新しい漢字を使ったときは、`tools/subset-fonts.py` でフォントをつくりなおします（足りないと `npm test` が教えます）。
 
 ```
